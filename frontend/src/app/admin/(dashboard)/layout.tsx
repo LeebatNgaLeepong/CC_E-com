@@ -17,6 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       email={session.user.email ?? ""}
       nav={[
         { href: "/admin", label: "Overview" },
+        { href: "/admin/products", label: "Products" },
         { href: "/admin/orders", label: "Orders" },
         { href: "/admin/support", label: "Support" },
         { href: "/", label: "View store" },

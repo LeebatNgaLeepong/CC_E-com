@@ -20,6 +20,19 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Seller product management
+
+Approved sellers can manage drafts, variants, stock, images and published catalog status at `/seller/products`.
+Admins can review every product and unpublish or archive it at `/admin/products`.
+
+Before local development, apply the D1 migration and seeds:
+
+```bash
+npm run db:migrate
+npm run db:seed-auth
+npm run db:seed-catalog
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

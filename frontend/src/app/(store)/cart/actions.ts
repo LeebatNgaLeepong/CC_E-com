@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { products, variants } from "@/db/schema";
@@ -18,7 +18,7 @@ export async function addToCart(
     .select({ stock: variants.stock })
     .from(variants)
     .innerJoin(products, eq(products.id, variants.productId))
-    .where(and(eq(variants.id, parsed.data), eq(products.active, true)))
+    .where(and(eq(variants.id, parsed.data), eq(products.status, "published"), sql`${variants.archivedAt} is null`))
     .limit(1);
 
   if (!variant || variant.stock < 1) {

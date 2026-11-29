@@ -1,0 +1,1 @@
+ALTER TABLE `product_images` ADD `cutout_url` text;

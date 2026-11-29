@@ -1,15 +1,15 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import ArchPlaceholder from "./ArchPlaceholder";
+import HeroWheel from "./HeroWheel";
+import { getHeroItems } from "@/lib/hero";
 
-const HERO_IMAGE: string | null = "/images/products/quiet-cardigan-rose.jpg";
-const HERO_ALT = "Rose chunky-knit cardigan with buttons";
+export default async function Hero() {
+  const items = await getHeroItems();
 
-export default function Hero() {
   return (
     <section className="hero-bg relative overflow-hidden px-6 pb-16 pt-28 text-ink md:pb-24 md:pt-36">
-      <div className="mx-auto grid max-w-[1180px] items-center gap-12 lg:grid-cols-2 lg:gap-16">
+      <div className="mx-auto grid max-w-[1180px] items-center gap-10 lg:grid-cols-2 lg:gap-12">
         <div className="text-center lg:text-left">
           <p className="text-xs font-semibold uppercase tracking-[0.25em]">
             A quieter kind of everyday
@@ -27,22 +27,11 @@ export default function Hero() {
           </Link>
         </div>
 
-        <div className="mx-auto w-full max-w-[420px]">
-          {HERO_IMAGE ? (
-            <div className="relative isolate aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-[28px] bg-[#f3f3f5]">
-              <div className="absolute inset-x-6 bottom-8 top-24">
-                <Image
-                  src={HERO_IMAGE}
-                  alt={HERO_ALT}
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 420px, 80vw"
-                  className="object-contain mix-blend-multiply"
-                />
-              </div>
-            </div>
+        <div className="mx-auto w-full max-w-[540px]">
+          {items.length >= 3 ? (
+            <HeroWheel items={items} />
           ) : (
-            <ArchPlaceholder tone="rose" className="aspect-[4/5] w-full rounded-t-[999px] rounded-b-[28px] overflow-hidden" />
+            <ArchPlaceholder tone="rose" className="mx-auto aspect-[4/5] w-full max-w-[420px] rounded-t-[999px] rounded-b-[28px] overflow-hidden" />
           )}
         </div>
       </div>

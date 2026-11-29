@@ -19,3 +19,13 @@ export async function requireAdmin() {
   if (isAdminSessionExpired(user.loginAt)) throw new Error("Session expired");
   return user;
 }
+
+export async function requireActiveSeller() {
+  const user = await requireRole("seller");
+  const db = await import("../../back-end/src/db").then((module) => module.getDb());
+  const { users } = await import("../../back-end/src/db/schema");
+  const { eq } = await import("drizzle-orm");
+  const [row] = await db.select({ status: users.status }).from(users).where(eq(users.id, user.id)).limit(1);
+  if (!row || row.status !== "active") throw new Error("Forbidden");
+  return user;
+}

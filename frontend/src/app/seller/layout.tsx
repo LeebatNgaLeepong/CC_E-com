@@ -11,7 +11,10 @@ export default async function SellerLayout({ children }: { children: React.React
     <PortalShell
       portalName="Seller"
       email={session.user.email ?? ""}
-      nav={[{ href: "/seller", label: "Overview" }]}
+      nav={[
+        { href: "/seller", label: "Overview" },
+        { href: "/seller/products", label: "Products" },
+      ]}
       signOutTo="/login?as=seller"
     >
       {children}

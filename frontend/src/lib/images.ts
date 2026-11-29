@@ -5,6 +5,7 @@ import { productImages } from "@/db/schema";
 
 export type ProductImageRow = {
   url: string;
+  cutoutUrl: string | null;
   alt: string;
   color: string | null;
   position: number;
@@ -24,7 +25,8 @@ export async function getImagesByProduct(productIds: string[]) {
   for (const row of rows) {
     const list = map.get(row.productId) ?? [];
     list.push({
-      url: row.url,
+      url: row.storageKey ? `/media/${row.storageKey}` : row.url,
+      cutoutUrl: row.cutoutKey ? `/media/${row.cutoutKey}` : row.cutoutUrl,
       alt: row.alt,
       color: row.color,
       position: row.position,

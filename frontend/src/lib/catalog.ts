@@ -16,7 +16,9 @@ export type Filters = {
 
 export async function listProducts(filters: Filters = {}) {
   const db = await getDb();
-  const conditions: SQL[] = [eq(products.active, true)];
+  const conditions: SQL[] = [eq(products.status, "published")];
+  conditions.push(sql`${variants.archivedAt} is null`);
+  conditions.push(sql`(${products.sellerId} is null or exists (select 1 from users where users.id = ${products.sellerId} and users.status = 'active'))`);
 
   if (filters.collection) conditions.push(eq(collections.slug, filters.collection));
   if (filters.size) conditions.push(eq(variants.size, filters.size));
@@ -50,7 +52,7 @@ export async function listProducts(filters: Filters = {}) {
     .leftJoin(collections, eq(collections.id, products.collectionId))
     .where(and(...conditions))
     .groupBy(products.id)
-    .orderBy(order);
+    .orderBy(order, asc(products.name), asc(products.id));
 
   const images = await getImagesByProduct(rows.map((row) => row.id));
   return rows.map((row) => ({
@@ -62,16 +64,19 @@ export async function listProducts(filters: Filters = {}) {
   }));
 }
 
-export async function getProduct(slug: string) {
+export async function getProduct(slug: string, allowUnpublished = false) {
   const db = await getDb();
+  const conditions = allowUnpublished
+    ? [eq(products.slug, slug)]
+    : [eq(products.slug, slug), eq(products.status, "published")];
   const [product] = await db
     .select()
     .from(products)
-    .where(and(eq(products.slug, slug), eq(products.active, true)))
+    .where(and(...conditions))
     .limit(1);
   if (!product) return null;
 
-  const list = await db.select().from(variants).where(eq(variants.productId, product.id));
+  const list = await db.select().from(variants).where(and(eq(variants.productId, product.id), sql`${variants.archivedAt} is null`));
   const rank = (size: string) => {
     const index = SIZE_ORDER.indexOf(size);
     return index < 0 ? 99 : index;
@@ -88,17 +93,17 @@ export async function getFacets() {
       .selectDistinct({ value: variants.size })
       .from(variants)
       .innerJoin(products, eq(products.id, variants.productId))
-      .where(eq(products.active, true)),
+      .where(eq(products.status, "published")),
     db
       .selectDistinct({ value: variants.color })
       .from(variants)
       .innerJoin(products, eq(products.id, variants.productId))
-      .where(eq(products.active, true)),
+      .where(eq(products.status, "published")),
     db
       .selectDistinct({ id: collections.id, slug: collections.slug, name: collections.name })
       .from(collections)
       .innerJoin(products, eq(products.collectionId, collections.id))
-      .where(eq(products.active, true))
+      .where(eq(products.status, "published"))
       .orderBy(asc(collections.name)),
   ]);
 

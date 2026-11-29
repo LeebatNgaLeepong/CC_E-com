@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { AuthError } from "next-auth";
-import { signIn } from "../../auth";
+import { signIn, signOut } from "../../auth";
 import { env } from "../../../../back-end/src/lib/env";
 import { rateLimit } from "../../../../back-end/src/lib/rate-limit";
 
@@ -31,4 +31,8 @@ export async function loginAction(portal: Portal, _prev: string | undefined, for
     if (error instanceof AuthError) return "Invalid email or password.";
     throw error;
   }
+}
+
+export async function signOutAction() {
+  await signOut({ redirectTo: "/" });
 }

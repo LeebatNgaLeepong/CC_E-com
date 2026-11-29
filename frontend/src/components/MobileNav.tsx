@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { LifeBuoy, Menu, X } from "lucide-react";
+import { LifeBuoy, Menu, UserRound, X } from "lucide-react";
 import { ThemeRow } from "./ThemeToggle";
+import { signOutAction } from "@/app/(auth)/actions";
+import type { HeaderAccount } from "./Header";
 
 const links = [
   { href: "/shop", label: "Shop" },
@@ -12,7 +14,7 @@ const links = [
   { href: "/our-story", label: "Our story" },
 ];
 
-export default function MobileNav() {
+export default function MobileNav({ account }: { account: HeaderAccount }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -86,7 +88,7 @@ export default function MobileNav() {
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex justify-end">
+        <div className="flex shrink-0 justify-end">
           <button
             ref={closeButton}
             type="button"
@@ -98,27 +100,82 @@ export default function MobileNav() {
           </button>
         </div>
 
-        <nav aria-label="Main" className="mt-6">
-          <ul className="divide-y divide-ink/10">
-            {links.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  onClick={close}
-                  className="block py-5 text-3xl tracking-tight"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <nav aria-label="Main" className="mt-6">
+            <ul className="divide-y divide-ink/10">
+              {links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    onClick={close}
+                    className="block py-5 text-3xl tracking-tight"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-        <div className="border-t border-ink/10 pt-2">
-          <ThemeRow />
+          <div className="border-t border-ink/10 py-4" role="group" aria-label="Account">
+            {!account ? (
+              <>
+                <Link
+                  href="/login"
+                  onClick={close}
+                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-ink/5 px-5 text-sm font-semibold hover:bg-ink/10"
+                >
+                  <UserRound size={18} aria-hidden />
+                  Sign in
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={close}
+                  className="mt-2 block min-h-11 text-center text-sm leading-[44px] underline underline-offset-4"
+                >
+                  New here? Create an account
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="mb-3 truncate text-sm text-ink-soft">
+                  {account.name || account.email}
+                </p>
+                <Link
+                  href={
+                    account.role === "customer"
+                      ? "/account"
+                      : account.role === "seller"
+                        ? "/seller"
+                        : "/admin"
+                  }
+                  onClick={close}
+                  className="flex min-h-11 w-full items-center justify-center rounded-full bg-ink/5 px-5 text-sm font-semibold hover:bg-ink/10"
+                >
+                  {account.role === "customer"
+                    ? "My account"
+                    : account.role === "seller"
+                      ? "Seller dashboard"
+                      : "Admin dashboard"}
+                </Link>
+                <form action={signOutAction}>
+                  <button
+                    type="submit"
+                    className="mt-1 min-h-11 w-full rounded-full px-5 text-sm font-semibold underline underline-offset-4 hover:bg-ink/5"
+                  >
+                    Sign out
+                  </button>
+                </form>
+              </>
+            )}
+          </div>
+
+          <div className="border-t border-ink/10 pt-2">
+            <ThemeRow />
+          </div>
         </div>
 
-        <div className="mt-auto pt-8">
+        <div className="mt-auto shrink-0 pt-4">
           <p className="text-sm text-ink-soft">
             Questions about an order, sizing or a return? We&rsquo;re here to help.
           </p>

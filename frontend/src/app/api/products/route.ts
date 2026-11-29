@@ -11,7 +11,7 @@ export async function GET() {
       slug: products.slug,
       name: products.name,
       description: products.description,
-      active: products.active,
+      status: products.status,
       collection: collections.name,
       variantId: variants.id,
       size: variants.size,
@@ -22,14 +22,14 @@ export async function GET() {
     .from(products)
     .leftJoin(collections, eq(products.collectionId, collections.id))
     .leftJoin(variants, eq(variants.productId, products.id))
-    .where(eq(products.active, true));
+    .where(eq(products.status, "published"));
 
   const catalog = new Map<string, {
     id: string;
     slug: string;
     name: string;
     description: string | null;
-    active: boolean;
+    status: "draft" | "published" | "archived";
     collection: string | null;
     variants: Array<{
       id: string;
@@ -47,7 +47,7 @@ export async function GET() {
         slug: row.slug,
         name: row.name,
         description: row.description,
-        active: row.active,
+        status: row.status,
         collection: row.collection,
         variants: [],
       });

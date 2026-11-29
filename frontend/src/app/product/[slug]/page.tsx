@@ -6,24 +6,36 @@ import RewardsButton from "@/components/RewardsButton";
 import Footer from "@/components/Footer";
 import ProductView from "@/components/product/ProductView";
 import { getProduct } from "@/lib/catalog";
+import { auth } from "@/auth";
 
 export const instant = false;
 
 export const metadata = { title: "Product" };
 
-export default function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+export default function ProductPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ preview?: string }> }) {
   return (
     <Suspense fallback={<main className="mx-auto max-w-[1280px] px-6 py-40 text-ink-soft">Loading product…</main>}>
-      <ProductContent params={params} />
+      <ProductContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function ProductContent({ params }: { params: Promise<{ slug: string }> }) {
+async function ProductContent({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ preview?: string }> }) {
   await io();
   const { slug } = await params;
-  const product = await getProduct(slug);
+  const preview = (await searchParams).preview === "1";
+  let allowUnpublished = false;
+  if (preview) {
+    const session = await auth();
+    allowUnpublished = Boolean(session && (session.user.role === "admin" || session.user.role === "seller"));
+  }
+  const product = await getProduct(slug, allowUnpublished);
   if (!product) notFound();
+  if (preview) {
+    const session = await auth();
+    if (!session) notFound();
+    if (session.user.role === "seller" && product.sellerId !== session.user.id) notFound();
+  }
 
   return (
     <>

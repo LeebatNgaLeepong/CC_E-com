@@ -37,8 +37,10 @@ export const products = sqliteTable("products", {
   tone: text("tone", { enum: ["rose", "blush", "sage"] }).notNull().default("rose"),
   collectionId: text("collection_id").references(() => collections.id),
   sellerId: text("seller_id").references(() => users.id),
+  status: text("status", { enum: ["draft", "published", "archived"] }).notNull().default("draft"),
   active: integer("active", { mode: "boolean" }).notNull().default(true),
   createdAt: createdAt(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
 });
 
 export const variants = sqliteTable(
@@ -51,6 +53,7 @@ export const variants = sqliteTable(
     color: text("color").notNull(),
     priceCents: integer("price_cents").notNull(),
     stock: integer("stock").notNull().default(0),
+    archivedAt: integer("archived_at", { mode: "timestamp" }),
   },
   (t) => [
     check("stock_non_negative", sql`${t.stock} >= 0`),
@@ -64,12 +67,26 @@ export const productImages = sqliteTable(
     id: id(),
     productId: text("product_id").notNull().references(() => products.id),
     color: text("color"),
-    url: text("url").notNull(),
+    url: text("url").notNull().default("/images/products/placeholder.jpg"),
+    storageKey: text("storage_key"),
+    cutoutUrl: text("cutout_url"),
+    cutoutKey: text("cutout_key"),
     alt: text("alt").notNull(),
     position: integer("position").notNull().default(0),
   },
   (t) => [index("product_images_product_idx").on(t.productId)],
 );
+
+export const productAudit = sqliteTable("product_audit", {
+  id: id(),
+  productId: text("product_id").notNull().references(() => products.id),
+  userId: text("user_id").notNull().references(() => users.id),
+  action: text("action", {
+    enum: ["created", "updated", "published", "unpublished", "archived", "price_changed", "stock_adjusted", "image_added", "image_removed"],
+  }).notNull(),
+  detail: text("detail"),
+  createdAt: createdAt(),
+});
 
 export const orders = sqliteTable("orders", {
   id: id(),

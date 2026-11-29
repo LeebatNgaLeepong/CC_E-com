@@ -3,6 +3,7 @@
 // Runtime types generated with workerd@1.20261123.1 2025-04-01 nodejs_compat
 interface __BaseEnv_CloudflareEnv {
 	DB: D1Database;
+	PRODUCT_IMAGES: R2Bucket;
 	AUTH_SECRET: string;
 	AUTH_URL: string;
 	ADMIN_EMAIL: string;

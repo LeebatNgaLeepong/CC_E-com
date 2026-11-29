@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { collections, productImages, products, variants } from "./schema";
+import { collections, productImages, products, users, variants } from "./schema";
 import { scriptDb } from "./script-db";
 
 const sizes = ["XS", "S", "M", "L", "XL"] as const;
@@ -16,7 +16,7 @@ const catalog = [
     colors: ["Rose"], priceCents: 185000,
     description: "A relaxed short-sleeve tee for everyday wear.",
     images: [
-      { color: "Rose", file: "softline-tee-rose-1.jpg", alt: "Rose short-sleeve tee, flat lay" },
+      { color: "Rose", file: "softline-tee-rose-1.jpg", cutout: "softline-tee-rose-1.webp", alt: "Rose short-sleeve tee, flat lay" },
       { color: "Rose", file: "softline-tee-rose-2.jpg", alt: "Rose short-sleeve tee, second view" },
     ],
   },
@@ -25,33 +25,33 @@ const catalog = [
     colors: ["Blush", "Sage"], priceCents: 320000,
     description: "A relaxed two-piece sweatshirt and jogger set.",
     images: [
-      { color: "Blush", file: "cloud-set-blush.jpg", alt: "Blush sweatshirt and jogger set, flat lay" },
-      { color: "Sage", file: "cloud-set-sage.jpg", alt: "Sage sweatshirt and jogger set, flat lay" },
+      { color: "Blush", file: "cloud-set-blush.jpg", cutout: "cloud-set-blush.webp", alt: "Blush sweatshirt and jogger set, flat lay" },
+      { color: "Sage", file: "cloud-set-sage.jpg", cutout: "cloud-set-sage.webp", alt: "Sage sweatshirt and jogger set, flat lay" },
     ],
   },
   {
     slug: "meadow-knit", name: "Meadow Knit", collection: "knitwear", fit: "Lightweight", tone: "sage",
     colors: ["Sage"], priceCents: 278000,
     description: "A textured crew-neck knit in a soft sage.",
-    images: [{ color: "Sage", file: "meadow-knit-sage.jpg", alt: "Sage waffle-knit sweater, flat lay" }],
+    images: [{ color: "Sage", file: "meadow-knit-sage.jpg", cutout: "meadow-knit-sage.webp", alt: "Sage waffle-knit sweater, flat lay" }],
   },
   {
     slug: "field-shirt", name: "Field Shirt", collection: "essentials", fit: "Relaxed", tone: "sage",
     colors: ["Sage"], priceCents: 249000,
     description: "A button-up shirt with a chest pocket and an easy fit.",
-    images: [{ color: "Sage", file: "linen-shirt-sage.jpg", alt: "Sage button-up shirt with chest pocket, flat lay" }],
+    images: [{ color: "Sage", file: "linen-shirt-sage.jpg", cutout: "linen-shirt-sage.webp", alt: "Sage button-up shirt with chest pocket, flat lay" }],
   },
   {
     slug: "signature-crew", name: "Signature Crew", collection: "essentials", fit: "Relaxed", tone: "blush",
     colors: ["Black"], priceCents: 295000,
     description: "A relaxed crew-neck sweatshirt with the wordmark on the chest.",
-    images: [{ color: "Black", file: "signature-crew-black.jpg", alt: "Black crew-neck sweatshirt with wordmark, flat lay" }],
+    images: [{ color: "Black", file: "signature-crew-black.jpg", cutout: "signature-crew-black.webp", alt: "Black crew-neck sweatshirt with wordmark, flat lay" }],
   },
   {
     slug: "quiet-cardigan", name: "Quiet Cardigan", collection: "knitwear", fit: "Oversized", tone: "rose",
     colors: ["Rose"], priceCents: 335000,
     description: "An oversized button-front cardigan in a chunky knit.",
-    images: [{ color: "Rose", file: "quiet-cardigan-rose.jpg", alt: "Rose chunky-knit cardigan with buttons, flat lay" }],
+    images: [{ color: "Rose", file: "quiet-cardigan-rose.jpg", cutout: "quiet-cardigan-rose.webp", alt: "Rose chunky-knit cardigan with buttons, flat lay" }],
   },
 ] as const;
 
@@ -85,6 +85,7 @@ async function seedCatalog() {
           fit: item.fit,
           tone: item.tone,
           collectionId,
+          status: "published",
         })
         .onConflictDoUpdate({
           target: products.slug,
@@ -94,6 +95,7 @@ async function seedCatalog() {
             fit: item.fit,
             tone: item.tone,
             collectionId,
+            status: "published",
           },
         })
         .returning({ id: products.id });
@@ -105,6 +107,7 @@ async function seedCatalog() {
           productId: product.id,
           color: image.color,
           url: `/images/products/${image.file}`,
+          cutoutUrl: "cutout" in image ? `/images/products/cutouts/${image.cutout}` : null,
           alt: image.alt,
           position,
         });
@@ -140,6 +143,35 @@ async function seedCatalog() {
         }
       }
       console.log(`Seeded ${item.name}`);
+    }
+    const [demoSeller] = await db.select({ id: users.id }).from(users).where(eq(users.role, "seller")).limit(1);
+    if (demoSeller) {
+      const [essentials] = await db.select().from(collections).where(eq(collections.slug, "essentials")).limit(1);
+      if (essentials) {
+        const [demoProduct] = await db.insert(products).values({
+          slug: "demo-seller-tee",
+          name: "Demo Seller Tee",
+          description: "A simple tee owned by the demo seller.",
+          fit: "Relaxed",
+          tone: "sage",
+          collectionId: essentials.id,
+          sellerId: demoSeller.id,
+          status: "draft",
+        }).onConflictDoUpdate({
+          target: products.slug,
+          set: { name: "Demo Seller Tee", description: "A simple tee owned by the demo seller.", collectionId: essentials.id, sellerId: demoSeller.id },
+        }).returning({ id: products.id });
+        if (demoProduct) {
+          await db.insert(variants).values({
+            productId: demoProduct.id,
+            sku: "demo-seller-tee-sage-m",
+            size: "M",
+            color: "Sage",
+            priceCents: 125000,
+            stock: 8,
+          }).onConflictDoUpdate({ target: variants.sku, set: { priceCents: 125000, stock: 8 } });
+        }
+      }
     }
     console.log("Catalog seed complete");
   } finally {

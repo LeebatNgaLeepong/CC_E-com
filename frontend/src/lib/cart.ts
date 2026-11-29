@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { products, variants } from "@/db/schema";
@@ -68,7 +68,7 @@ export async function getCart() {
     })
     .from(variants)
     .innerJoin(products, eq(products.id, variants.productId))
-    .where(and(inArray(variants.id, lines.map((line) => line.v)), eq(products.active, true)));
+    .where(and(inArray(variants.id, lines.map((line) => line.v)), eq(products.status, "published"), sql`${variants.archivedAt} is null`));
 
   const byId = new Map(rows.map((row) => [row.variantId, row]));
   const imgs = await getImagesByProduct([...new Set(rows.map((row) => row.productId))]);
