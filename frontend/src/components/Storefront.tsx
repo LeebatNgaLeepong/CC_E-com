@@ -27,28 +27,30 @@ export default function Storefront({
     <main className="store-shell">
       <Header />
 
-      <Hero />
+      <div className="home-pink">
+        <Hero />
 
-      <section className="product-section" id="shop">
-        <div className="section-heading">
-          <div><p className="eyebrow">New in</p><h2>Everyday essentials</h2></div>
-          <Link href="/shop">View all <ArrowRight size={15} /></Link>
-        </div>
-        <div className="product-grid">
-          {products.map((product) => (
-            <ProductCard
-              key={product.id}
-              slug={product.slug}
-              name={product.name}
-              priceCentavos={product.minPrice}
-              subline={`${product.colors[0] ?? ""}${product.fit ? ` / ${product.fit}` : ""}`}
-              tone={product.tone}
-              soldOut={!product.inStock}
-              image={product.image}
-            />
-          ))}
-        </div>
-      </section>
+        <section className="product-section" id="shop">
+          <div className="section-heading">
+            <div><p className="eyebrow">New in</p><h2>Everyday essentials</h2></div>
+            <Link href="/shop">View all <ArrowRight size={15} /></Link>
+          </div>
+          <div className="product-grid">
+            {products.map((product) => (
+              <ProductCard
+                key={product.id}
+                slug={product.slug}
+                name={product.name}
+                priceCentavos={product.minPrice}
+                subline={`${product.colors[0] ?? ""}${product.fit ? ` / ${product.fit}` : ""}`}
+                tone={product.tone}
+                soldOut={!product.inStock}
+                image={product.image}
+              />
+            ))}
+          </div>
+        </section>
+      </div>
 
       <RewardsButton />
       <Footer />

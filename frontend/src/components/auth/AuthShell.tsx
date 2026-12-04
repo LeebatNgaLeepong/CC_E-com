@@ -1,20 +1,41 @@
 export default function AuthShell({
   tone = "light",
+  showImage = true,
   children,
 }: {
   tone?: "light" | "dark";
+  showImage?: boolean;
   children: React.ReactNode;
 }) {
   const dark = tone === "dark";
-  return (
-    <div className={`relative flex min-h-[100svh] items-center justify-center overflow-hidden px-4 py-16 ${dark ? "admin-bg text-white" : "hero-bg"}`}>
-      <div aria-hidden className={`pointer-events-none absolute inset-0 flex items-end justify-center gap-8 ${dark ? "opacity-40" : "opacity-90"}`}>
-        <div className="h-[55vh] w-[26vw] max-w-[360px] translate-y-10 rounded-t-full bg-[var(--pink)]" />
-        <div className="h-[45vh] w-[26vw] max-w-[360px] translate-y-10 rounded-t-full bg-[var(--sage)]" />
-        <div className="h-[55vh] w-[26vw] max-w-[360px] translate-y-10 rounded-t-full bg-card" />
+  if (dark || !showImage) {
+    return (
+      <div className="auth-admin-shell">
+        <main className="auth-card auth-card-admin">
+          {children}
+        </main>
       </div>
-      <main className={`glass relative w-full max-w-md p-8 md:p-10 ${dark ? "glass-dark" : "glass-strong"}`}>
-        {children}
+    );
+  }
+
+  return (
+    <div className="auth-shell">
+      <aside className="auth-image-panel" aria-hidden="true">
+        <div className="auth-image-scrim" />
+        <div className="auth-wordmark auth-wordmark-desktop">
+          <span>Conscious</span>
+          <small>Clothing</small>
+        </div>
+        <p className="auth-tagline">A quieter kind of everyday</p>
+      </aside>
+      <main className="auth-form-column">
+        <div className="auth-card">
+          <div className="auth-wordmark auth-wordmark-mobile">
+            <span>Conscious</span>
+            <small>Clothing</small>
+          </div>
+          {children}
+        </div>
       </main>
     </div>
   );

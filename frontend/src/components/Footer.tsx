@@ -27,7 +27,7 @@ const columns = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-line bg-surface">
+    <footer className="footer-shell border-t">
       <div className="mx-auto grid max-w-[1280px] gap-12 px-6 py-16 md:grid-cols-[1.4fr_repeat(3,1fr)] md:px-12">
         <div>
           <p className="font-serif text-2xl tracking-tight">Conscious</p>
