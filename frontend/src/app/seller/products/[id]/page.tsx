@@ -29,7 +29,7 @@ export default async function SellerProductEditorPage({ params }: { params: Prom
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div><p className="text-sm font-semibold uppercase tracking-[0.2em] text-bloom-deep">{product.status}</p><h1 className="mt-2 font-serif text-5xl">{product.name}</h1></div>
-        {product.status !== "archived" ? <a className="rounded-control border border-line px-4 py-3" href={`/product/${product.slug}?preview=1`} target="_blank" rel="noreferrer">Preview</a> : null}
+        {product.status !== "archived" ? <a className="btn-secondary" href={`/product/${product.slug}?preview=1`} target="_blank" rel="noreferrer">Preview</a> : null}
       </div>
       <div className="mt-8 grid gap-6">
         <section className="rounded-card border border-line bg-card p-6"><h2 className="font-serif text-2xl">Details</h2>
@@ -70,8 +70,8 @@ export default async function SellerProductEditorPage({ params }: { params: Prom
             ["Alt text on every image", checklist.alt],
           ].map(([label, done]) => <li key={String(label)}>{done ? "✓" : "○"} {label}</li>)}</ul>
           <div className="mt-6 flex flex-wrap gap-3">
-            {product.status !== "published" ? <form action={setProductStatus.bind(null, product.id, "published")}><button disabled={!canPublish} className="btn-primary disabled:cursor-not-allowed disabled:opacity-50" type="submit">Publish</button></form> : <form action={setProductStatus.bind(null, product.id, "draft")}><button className="rounded-control border border-line px-4 py-3" type="submit">Unpublish</button></form>}
-            {product.status === "archived" ? <form action={setProductStatus.bind(null, product.id, "draft")}><button className="btn-primary" type="submit">Restore to draft</button></form> : <form action={setProductStatus.bind(null, product.id, "archived")}><button className="min-h-11 rounded-control border border-red-300 px-4 py-3 text-red-700" type="submit">Archive</button></form>}
+            {product.status !== "published" ? <form action={setProductStatus.bind(null, product.id, "published")}><button disabled={!canPublish} className="btn-primary" type="submit">Publish</button></form> : <form action={setProductStatus.bind(null, product.id, "draft")}><button className="btn-secondary" type="submit">Unpublish</button></form>}
+            {product.status === "archived" ? <form action={setProductStatus.bind(null, product.id, "draft")}><button className="btn-primary" type="submit">Restore to draft</button></form> : <form action={setProductStatus.bind(null, product.id, "archived")}><button className="btn-danger" type="submit">Archive</button></form>}
           </div>
         </section>
       </div>

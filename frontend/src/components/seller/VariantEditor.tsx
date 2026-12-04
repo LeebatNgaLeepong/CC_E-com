@@ -67,7 +67,7 @@ export default function VariantEditor({
                   <td className="p-3">{row.size}</td>
                   <td className="p-3"><input value={row.pricePesos} onChange={(event) => setRows((current) => current.map((entry, i) => i === index ? { ...entry, pricePesos: event.target.value } : entry))} className="min-h-11 w-32 rounded-control border border-line bg-surface px-3" /></td>
                   <td className="p-3"><input type="number" min={0} max={99999} value={row.stock} onChange={(event) => setRows((current) => current.map((entry, i) => i === index ? { ...entry, stock: Number(event.target.value) } : entry))} className="min-h-11 w-28 rounded-control border border-line bg-surface px-3" /><span className="ml-2 text-xs text-ink-soft">{row.stock === 0 ? "Sold out" : row.stock <= 3 ? "Low stock" : ""}</span></td>
-                  <td className="p-3">{row.id ? <form action={removeVariant.bind(null, productId, row.id)}><button type="submit" className="min-h-11 rounded-control px-3 text-red-700">Remove</button></form> : null}</td>
+                  <td className="p-3">{row.id ? <form action={removeVariant.bind(null, productId, row.id)}><button type="submit" className="btn-danger px-3">Remove</button></form> : null}</td>
                 </tr>
               ))}
             </tbody>

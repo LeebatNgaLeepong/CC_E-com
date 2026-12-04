@@ -50,7 +50,7 @@ export default async function SellerProductsPage({
             <option value="all">All</option>
           </select>
         </label>
-        <button className="btn-primary self-end" type="submit">Filter</button>
+        <button className="btn-secondary self-end" type="submit">Filter</button>
       </form>
       {rows.length === 0 ? (
         <div className="mt-10 rounded-card border border-line bg-card p-10 text-center">
